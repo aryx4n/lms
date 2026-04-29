@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${student != null ? 'Edit Student' : 'Add Student'} + ' - Library Management System'">Student Form</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { background-color: #13131f; color: #e2e8f0; font-family: 'Inter', sans-serif; }
+    .sidebar-link { display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;border-radius:0.75rem;color:#94a3b8;text-decoration:none;font-weight:500;transition:all 0.2s; }
+    .sidebar-link:hover { background:rgba(99,102,241,0.2);color:#a5b4fc; }
+    .sidebar-link.active { background:rgba(99,102,241,0.3);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3); }
+    .card { background:#27273a;border:1px solid #3b3b52;border-radius:1rem;padding:2rem; }
+    .form-label { display:block;font-size:0.8rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem; }
+    .form-input { background:#1e1e2e;border:1px solid #3b3b52;border-radius:0.75rem;padding:0.75rem 1rem;color:#e2e8f0;width:100%;outline:none;font-size:0.875rem;transition:all 0.2s; }
+    .form-input:focus { border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,0.15); }
+    .btn { display:inline-flex;align-items:center;gap:0.5rem;padding:0.75rem 1.5rem;border-radius:0.75rem;font-weight:600;font-size:0.875rem;text-decoration:none;cursor:pointer;border:none;transition:all 0.2s; }
+    .btn-primary { background:#6366f1;color:white; }
+    .btn-primary:hover { background:#4f46e5; }
+    .btn-secondary { background:#3b3b52;color:#94a3b8; }
+    .btn-secondary:hover { background:#4b5563;color:#e2e8f0; }
+    .alert-error { background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:0.875rem 1rem;border-radius:0.75rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.5rem; }
+  </style>
+</head>
+<body class="min-h-screen flex">
+
+  <!-- Sidebar -->
+  <aside style="width:260px;min-height:100vh;display:flex;flex-direction:column;background:#1e1e2e;border-right:1px solid #3b3b52;">
+    <div style="padding:1.5rem;border-bottom:1px solid #3b3b52;">
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <div style="width:2.5rem;height:2.5rem;border-radius:0.75rem;background:#6366f1;display:flex;align-items:center;justify-content:center;font-size:1.25rem;">📚</div>
+        <div>
+          <p style="font-weight:700;color:#f1f5f9;font-size:0.875rem;">Library</p>
+          <p style="color:#a5b4fc;font-size:0.75rem;font-weight:500;">Management System</p>
+        </div>
+      </div>
+    </div>
+    <nav style="flex:1;padding:1rem;display:flex;flex-direction:column;gap:0.25rem;">
+      <p style="font-size:0.7rem;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:0.1em;padding:0 1rem;margin-bottom:0.5rem;">Menu</p>
+      <a href="/" class="sidebar-link">🏠 Dashboard</a>
+      <a href="/books" class="sidebar-link">📖 Books</a>
+      <a href="/students" class="sidebar-link active">👨‍🎓 Students</a>
+      <a href="/issues" class="sidebar-link">🔄 Issue / Return</a>
+    </nav>
+    <div style="padding:1rem;border-top:1px solid #3b3b52;">
+      <form action="/auth/logout" method="post" style="margin:0;">
+        <button type="submit" style="width:100%;display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;border-radius:0.75rem;background:rgba(239,68,68,0.1);color:#fca5a5;border:1px solid rgba(239,68,68,0.2);font-weight:500;font-size:0.875rem;cursor:pointer;transition:all 0.2s;">
+          🚪 Logout
+        </button>
+      </form>
+      <p style="font-size:0.7rem;color:#475569;text-align:center;margin-top:0.5rem;">LMS v1.0 &bull; Expressify</p>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main style="flex:1;display:flex;flex-direction:column;">
+    <header style="display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:#1e1e2e;border-bottom:1px solid #3b3b52;">
+      <div>
+        <h1 style="font-size:1.25rem;font-weight:700;color:#f1f5f9;" th:text="${student != null ? '✏️ Edit Student' : '➕ Add Student'}">Student Form</h1>
+        <p style="font-size:0.875rem;color:#64748b;margin-top:0.125rem;" th:text="${student != null ? 'Update student information' : 'Register a new student'}">Description</p>
+      </div>
+      <a href="/students" class="btn btn-secondary">← Back</a>
+    </header>
+
+    <div style="flex:1;padding:2rem;display:flex;justify-content:center;align-items:flex-start;">
+      <div class="card" style="width:100%;max-width:560px;">
+        <div th:if="${error}" class="alert-error">
+          <span>❌</span> <span th:text="${error}">Error</span>
+        </div>
+
+        <form th:action="${student != null ? '/students/' + student.id + '/edit' : '/students/add'}" method="post">
+
+          <div style="margin-bottom:1.25rem;">
+            <label class="form-label">Full Name *</label>
+            <input class="form-input" type="text" name="name" th:value="${student != null ? student.name : ''}" placeholder="e.g. John Doe" required />
+          </div>
+
+          <div style="margin-bottom:1.25rem;">
+            <label class="form-label">Email *</label>
+            <input class="form-input" type="email" name="email" th:value="${student != null ? student.email : ''}" placeholder="john@example.com" required />
+          </div>
+
+          <div style="margin-bottom:1.25rem;">
+            <label class="form-label">Phone</label>
+            <input class="form-input" type="text" name="phone" th:value="${student != null ? student.phone : ''}" placeholder="e.g. +91 98765 43210" />
+          </div>
+
+          <div style="margin-bottom:1.25rem;">
+            <label class="form-label">Department</label>
+            <input class="form-input" type="text" name="department" th:value="${student != null ? student.department : ''}" placeholder="e.g. Computer Science" />
+          </div>
+
+          <div style="margin-bottom:2rem;">
+            <label class="form-label">Login Password</label>
+            <input class="form-input" type="password" name="password" placeholder="Leave blank for default: student123" autocomplete="new-password" />
+            <p style="font-size:0.75rem;color:#64748b;margin-top:0.375rem;">If left blank, the student's password will be <strong style='color:#f59e0b;'>student123</strong>. Editing a student does not change their password unless explicitly set.</p>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+            <a href="/students" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary" th:text="${student != null ? '💾 Save Changes' : '➕ Add Student'}">Submit</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>

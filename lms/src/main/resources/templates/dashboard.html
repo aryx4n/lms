@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Library Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { background-color: #13131f; color: #e2e8f0; font-family: 'Inter', sans-serif; }
+    .sidebar-link { display:flex; align-items:center; gap:0.75rem; padding:0.75rem 1rem; border-radius:0.75rem; color:#94a3b8; text-decoration:none; font-weight:500; transition:all 0.2s; }
+    .sidebar-link:hover { background:rgba(99,102,241,0.2); color:#a5b4fc; }
+    .sidebar-link.active { background:rgba(99,102,241,0.3); color:#a5b4fc; border:1px solid rgba(99,102,241,0.3); }
+    .card { background:#27273a; border:1px solid #3b3b52; border-radius:1rem; padding:1.5rem; }
+    .stat-card { background:linear-gradient(135deg,#27273a,#1e1e2e); border:1px solid #3b3b52; border-radius:1rem; padding:1.5rem; transition:transform 0.2s,box-shadow 0.2s; }
+    .stat-card:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(0,0,0,0.3); }
+    .badge-overdue { background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.3); padding:0.25rem 0.75rem; border-radius:9999px; font-size:0.75rem; font-weight:600; }
+    .badge-issued  { background:rgba(59,130,246,0.2); color:#93c5fd; border:1px solid rgba(59,130,246,0.3); padding:0.25rem 0.75rem; border-radius:9999px; font-size:0.75rem; font-weight:600; }
+    .table-row-overdue { background:rgba(239,68,68,0.06); }
+  </style>
+</head>
+<body class="min-h-screen flex">
+
+  <!-- Sidebar -->
+  <aside style="width:260px;min-height:100vh;display:flex;flex-direction:column;background:#1e1e2e;border-right:1px solid #3b3b52;">
+    <div style="padding:1.5rem;border-bottom:1px solid #3b3b52;">
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <div style="width:2.5rem;height:2.5rem;border-radius:0.75rem;background:#6366f1;display:flex;align-items:center;justify-content:center;font-size:1.25rem;">📚</div>
+        <div>
+          <p style="font-weight:700;color:#f1f5f9;font-size:0.875rem;line-height:1.25;">Library</p>
+          <p style="color:#a5b4fc;font-size:0.75rem;font-weight:500;">Management System</p>
+        </div>
+      </div>
+    </div>
+    <nav style="flex:1;padding:1rem;display:flex;flex-direction:column;gap:0.25rem;">
+      <p style="font-size:0.7rem;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:0.1em;padding:0 1rem;margin-bottom:0.5rem;">Menu</p>
+      <a href="/" class="sidebar-link active">🏠 Dashboard</a>
+      <a href="/books" class="sidebar-link">📖 Books</a>
+      <a href="/students" class="sidebar-link">👨‍🎓 Students</a>
+      <a href="/issues" class="sidebar-link">🔄 Issue / Return</a>
+    </nav>
+    <div style="padding:1rem;border-top:1px solid #3b3b52;">
+      <form action="/auth/logout" method="post" style="margin:0;">
+        <button type="submit" style="width:100%;display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;border-radius:0.75rem;background:rgba(239,68,68,0.1);color:#fca5a5;border:1px solid rgba(239,68,68,0.2);font-weight:500;font-size:0.875rem;cursor:pointer;transition:all 0.2s;">
+          🚪 Logout
+        </button>
+      </form>
+      <p style="font-size:0.7rem;color:#475569;text-align:center;margin-top:0.5rem;">LMS v1.0 &bull; Expressify</p>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main style="flex:1;display:flex;flex-direction:column;">
+    <!-- Header -->
+    <header style="display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:#1e1e2e;border-bottom:1px solid #3b3b52;">
+      <div>
+        <h1 style="font-size:1.25rem;font-weight:700;color:#f1f5f9;">Dashboard</h1>
+        <p style="font-size:0.875rem;color:#64748b;margin-top:0.125rem;">Library overview &amp; statistics</p>
+      </div>
+      <a href="/issues/issue" style="background:#6366f1;color:white;font-weight:600;padding:0.625rem 1.25rem;border-radius:0.75rem;text-decoration:none;font-size:0.875rem;transition:background 0.2s;" onmouseover="this.style.background='#4f46e5'" onmouseout="this.style.background='#6366f1'">
+        + Issue Book
+      </a>
+    </header>
+
+    <div style="flex:1;padding:2rem;overflow-y:auto;">
+
+      <!-- Stat Cards -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-bottom:2rem;">
+        <!-- Total Books -->
+        <div class="stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <p style="font-size:0.8rem;color:#64748b;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;">Total Books</p>
+              <p style="font-size:2rem;font-weight:800;color:#f1f5f9;margin-top:0.5rem;" th:text="${totalBooks}">0</p>
+            </div>
+            <div style="width:3rem;height:3rem;border-radius:0.875rem;background:rgba(99,102,241,0.2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">📚</div>
+          </div>
+          <p style="font-size:0.75rem;color:#6366f1;font-weight:500;margin-top:0.75rem;">Total book inventory</p>
+        </div>
+
+        <!-- Available -->
+        <div class="stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <p style="font-size:0.8rem;color:#64748b;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;">Available</p>
+              <p style="font-size:2rem;font-weight:800;color:#10b981;margin-top:0.5rem;" th:text="${availableBooks}">0</p>
+            </div>
+            <div style="width:3rem;height:3rem;border-radius:0.875rem;background:rgba(16,185,129,0.2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">✅</div>
+          </div>
+          <p style="font-size:0.75rem;color:#10b981;font-weight:500;margin-top:0.75rem;">Ready to issue</p>
+        </div>
+
+        <!-- Issued -->
+        <div class="stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <p style="font-size:0.8rem;color:#64748b;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;">Issued</p>
+              <p style="font-size:2rem;font-weight:800;color:#3b82f6;margin-top:0.5rem;" th:text="${issuedBooks}">0</p>
+            </div>
+            <div style="width:3rem;height:3rem;border-radius:0.875rem;background:rgba(59,130,246,0.2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">📤</div>
+          </div>
+          <p style="font-size:0.75rem;color:#3b82f6;font-weight:500;margin-top:0.75rem;">Currently borrowed</p>
+        </div>
+
+        <!-- Overdue -->
+        <div class="stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <p style="font-size:0.8rem;color:#64748b;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;">Overdue</p>
+              <p style="font-size:2rem;font-weight:800;color:#ef4444;margin-top:0.5rem;" th:text="${overdueBooks}">0</p>
+            </div>
+            <div style="width:3rem;height:3rem;border-radius:0.875rem;background:rgba(239,68,68,0.2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">⚠️</div>
+          </div>
+          <p style="font-size:0.75rem;color:#ef4444;font-weight:500;margin-top:0.75rem;">Past due date</p>
+        </div>
+
+        <!-- Students -->
+        <div class="stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <p style="font-size:0.8rem;color:#64748b;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;">Students</p>
+              <p style="font-size:2rem;font-weight:800;color:#f59e0b;margin-top:0.5rem;" th:text="${totalStudents}">0</p>
+            </div>
+            <div style="width:3rem;height:3rem;border-radius:0.875rem;background:rgba(245,158,11,0.2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">👨‍🎓</div>
+          </div>
+          <p style="font-size:0.75rem;color:#f59e0b;font-weight:500;margin-top:0.75rem;">Registered members</p>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:2rem;">
+        <div class="card">
+          <h3 style="font-weight:700;color:#f1f5f9;margin-bottom:1rem;font-size:1rem;">Quick Actions</h3>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;">
+            <a href="/books/add" style="display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1rem;border-radius:0.75rem;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);color:#a5b4fc;text-decoration:none;font-weight:500;font-size:0.875rem;transition:all 0.2s;" onmouseover="this.style.background='rgba(99,102,241,0.2)'" onmouseout="this.style.background='rgba(99,102,241,0.1)'">
+              <span style="font-size:1.25rem;">📖</span> Add New Book
+            </a>
+            <a href="/students/add" style="display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1rem;border-radius:0.75rem;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);color:#fcd34d;text-decoration:none;font-weight:500;font-size:0.875rem;transition:all 0.2s;" onmouseover="this.style.background='rgba(245,158,11,0.2)'" onmouseout="this.style.background='rgba(245,158,11,0.1)'">
+              <span style="font-size:1.25rem;">👨‍🎓</span> Add Student
+            </a>
+            <a href="/issues/issue" style="display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1rem;border-radius:0.75rem;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#6ee7b7;text-decoration:none;font-weight:500;font-size:0.875rem;transition:all 0.2s;" onmouseover="this.style.background='rgba(16,185,129,0.2)'" onmouseout="this.style.background='rgba(16,185,129,0.1)'">
+              <span style="font-size:1.25rem;">🔄</span> Issue a Book
+            </a>
+          </div>
+        </div>
+
+        <!-- Overdue List (compact) -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <h3 style="font-weight:700;color:#f1f5f9;font-size:1rem;">⚠️ Overdue Books</h3>
+            <a href="/issues" style="font-size:0.75rem;color:#6366f1;text-decoration:none;">View all →</a>
+          </div>
+          <div th:if="${#lists.isEmpty(overdueList)}" style="text-align:center;padding:1.5rem;color:#475569;">
+            <p style="font-size:1.5rem;margin-bottom:0.5rem;">🎉</p>
+            <p style="font-size:0.875rem;">No overdue books!</p>
+          </div>
+          <div th:unless="${#lists.isEmpty(overdueList)}" style="display:flex;flex-direction:column;gap:0.5rem;max-height:200px;overflow-y:auto;">
+            <div th:each="issue : ${overdueList}" style="padding:0.625rem 0.875rem;border-radius:0.625rem;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);">
+              <p style="font-size:0.8rem;font-weight:600;color:#fca5a5;" th:text="${issue.bookTitle}">Book Title</p>
+              <p style="font-size:0.75rem;color:#94a3b8;margin-top:0.125rem;" th:text="${issue.studentName + ' · Due: ' + issue.dueDate}">Student · Due date</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Active Issues -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+          <h3 style="font-weight:700;color:#f1f5f9;font-size:1rem;">📤 Active Issues</h3>
+          <a href="/issues" style="font-size:0.75rem;color:#6366f1;text-decoration:none;">View all →</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(recentIssues)}" style="text-align:center;padding:2rem;color:#475569;">
+          <p style="font-size:1.5rem;margin-bottom:0.5rem;">📭</p>
+          <p style="font-size:0.875rem;">No active issues at the moment.</p>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(recentIssues)}" style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr style="border-bottom:1px solid #3b3b52;">
+                <th style="text-align:left;padding:0.75rem 1rem;font-size:0.75rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;">Student</th>
+                <th style="text-align:left;padding:0.75rem 1rem;font-size:0.75rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;">Book</th>
+                <th style="text-align:left;padding:0.75rem 1rem;font-size:0.75rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;">Issue Date</th>
+                <th style="text-align:left;padding:0.75rem 1rem;font-size:0.75rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;">Due Date</th>
+                <th style="text-align:left;padding:0.75rem 1rem;font-size:0.75rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="issue : ${recentIssues}"
+                  th:style="${issue.overdue} ? 'background:rgba(239,68,68,0.05);border-bottom:1px solid #3b3b52;' : 'border-bottom:1px solid #3b3b52;'">
+                <td style="padding:0.875rem 1rem;font-size:0.875rem;color:#e2e8f0;" th:text="${issue.studentName}">Student</td>
+                <td style="padding:0.875rem 1rem;">
+                  <p style="font-size:0.875rem;color:#e2e8f0;font-weight:500;" th:text="${issue.bookTitle}">Book</p>
+                  <p style="font-size:0.75rem;color:#64748b;" th:text="${issue.bookAuthor}">Author</p>
+                </td>
+                <td style="padding:0.875rem 1rem;font-size:0.875rem;color:#94a3b8;" th:text="${issue.issueDate}">2024-01-01</td>
+                <td style="padding:0.875rem 1rem;font-size:0.875rem;" th:style="${issue.overdue} ? 'color:#fca5a5;font-weight:600;' : 'color:#94a3b8;'" th:text="${issue.dueDate}">2024-01-15</td>
+                <td style="padding:0.875rem 1rem;">
+                  <span th:if="${issue.overdue}" style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);padding:0.2rem 0.625rem;border-radius:9999px;font-size:0.7rem;font-weight:600;">OVERDUE</span>
+                  <span th:unless="${issue.overdue}" style="background:rgba(59,130,246,0.2);color:#93c5fd;border:1px solid rgba(59,130,246,0.3);padding:0.2rem 0.625rem;border-radius:9999px;font-size:0.7rem;font-weight:600;">ACTIVE</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+</body>
+</html>

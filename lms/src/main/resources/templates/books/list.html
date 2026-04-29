@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Books - Library Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background:#13131f; color:#e2e8f0; font-family:'Inter',sans-serif; display:flex; min-height:100vh; }
+
+    /* ── Sidebar ── */
+    aside {
+      width: 260px; min-height: 100vh; background: #1a1d2e;
+      border-right: 1px solid #2d3154; display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh; flex-shrink: 0;
+    }
+    .brand { padding: 1.5rem; border-bottom: 1px solid #2d3154; display: flex; align-items: center; gap: 0.75rem; }
+    .brand-icon { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: linear-gradient(135deg,#6366f1,#8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+    .brand-name { font-weight: 700; color: #f1f5f9; font-size: 0.875rem; }
+    .brand-sub  { color: #a5b4fc; font-size: 0.7rem; font-weight: 500; }
+    nav { flex: 1; padding: 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+    .nav-label { font-size: 0.65rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.1em; padding: 0 0.75rem; margin: 0.5rem 0 0.5rem; }
+    .nav-link {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.875rem;
+      border-radius: 0.75rem; color: #94a3b8; text-decoration: none; font-weight: 500;
+      font-size: 0.875rem; transition: all 0.18s;
+    }
+    .nav-link:hover { background: rgba(99,102,241,0.12); color: #c7d2fe; }
+    .nav-link.active { background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.25); }
+    .sidebar-footer { padding: 1rem; border-top: 1px solid #2d3154; }
+    .btn-logout {
+      width: 100%; display: flex; align-items: center; gap: 0.625rem; padding: 0.7rem 0.875rem;
+      border-radius: 0.75rem; background: rgba(239,68,68,0.08); color: #fca5a5;
+      border: 1px solid rgba(239,68,68,0.18); font-size: 0.875rem; font-weight: 500;
+      cursor: pointer; transition: all 0.18s; font-family: 'Inter',sans-serif;
+    }
+    .btn-logout:hover { background: #dc2626; color: white; border-color: #dc2626; }
+    .version { font-size: 0.65rem; color: #334155; text-align: center; margin-top: 0.625rem; }
+
+    /* ── Main ── */
+    main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Top header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.125rem 2rem; background: #1a1d2e; border-bottom: 1px solid #2d3154;
+      flex-shrink: 0;
+    }
+    .topbar h1 { font-size: 1.25rem; font-weight: 700; color: #f1f5f9; }
+    .topbar p  { font-size: 0.8rem; color: #64748b; margin-top: 0.1rem; }
+    .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1.25rem; border-radius: 0.75rem; font-weight: 600; font-size: 0.875rem; text-decoration: none; cursor: pointer; border: none; transition: all 0.18s; font-family: 'Inter',sans-serif; white-space: nowrap; }
+    .btn-primary { background: linear-gradient(135deg,#6366f1,#8b5cf6); color: white; box-shadow: 0 4px 12px rgba(99,102,241,0.35); }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* Content area */
+    .content { flex: 1; padding: 1.75rem 2rem; overflow-y: auto; }
+
+    /* Alerts */
+    .alert { display: flex; align-items: center; gap: 0.625rem; padding: 0.875rem 1.125rem; border-radius: 0.875rem; margin-bottom: 1.5rem; font-size: 0.875rem; }
+    .alert-success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+    .alert-error   { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.3);  color: #fca5a5; }
+
+    /* ── Search Card ── */
+    .search-card {
+      background: linear-gradient(135deg, #1e2139, #1a1d2e);
+      border: 1px solid #2d3154; border-radius: 1.25rem;
+      padding: 1.5rem; margin-bottom: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .search-card-label {
+      font-size: 0.7rem; font-weight: 700; color: #475569;
+      text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .search-row { display: flex; gap: 0.875rem; align-items: stretch; flex-wrap: wrap; }
+
+    /* Search input wrapper */
+    .search-input-wrap {
+      flex: 2; min-width: 200px; position: relative;
+    }
+    .search-icon {
+      position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+      font-size: 0.9rem; pointer-events: none; color: #475569;
+    }
+    .search-input {
+      width: 100%; background: #0f1117; border: 1.5px solid #2d3154;
+      border-radius: 0.875rem; padding: 0.8rem 1rem 0.8rem 2.625rem;
+      color: #e2e8f0; font-size: 0.875rem; font-family: 'Inter',sans-serif;
+      outline: none; transition: all 0.2s;
+    }
+    .search-input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+    .search-input::placeholder { color: #334155; }
+
+    /* Category select wrapper */
+    .select-wrap {
+      flex: 1; min-width: 160px; position: relative;
+    }
+    .select-icon {
+      position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+      font-size: 0.9rem; pointer-events: none; color: #475569;
+    }
+    .cat-select {
+      width: 100%; background: #0f1117; border: 1.5px solid #2d3154;
+      border-radius: 0.875rem; padding: 0.8rem 2.5rem 0.8rem 2.625rem;
+      color: #e2e8f0; font-size: 0.875rem; font-family: 'Inter',sans-serif;
+      outline: none; transition: all 0.2s; cursor: pointer;
+      -webkit-appearance: none; appearance: none;
+    }
+    .cat-select:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+    .select-arrow {
+      position: absolute; right: 0.875rem; top: 50%; transform: translateY(-50%);
+      pointer-events: none; color: #475569; font-size: 0.8rem;
+    }
+
+    /* Buttons row */
+    .search-actions { display: flex; gap: 0.625rem; align-items: stretch; }
+    .btn-search {
+      padding: 0.8rem 1.375rem; border-radius: 0.875rem;
+      background: linear-gradient(135deg,#6366f1,#8b5cf6); color: white;
+      border: none; font-weight: 600; font-size: 0.875rem; cursor: pointer;
+      font-family: 'Inter',sans-serif; display: flex; align-items: center; gap: 0.4rem;
+      transition: all 0.18s; box-shadow: 0 4px 12px rgba(99,102,241,0.3); white-space: nowrap;
+    }
+    .btn-search:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-clear {
+      padding: 0.8rem 1rem; border-radius: 0.875rem;
+      background: rgba(255,255,255,0.04); border: 1.5px solid #2d3154;
+      color: #64748b; font-weight: 600; font-size: 0.875rem; cursor: pointer;
+      font-family: 'Inter',sans-serif; display: flex; align-items: center; gap: 0.4rem;
+      text-decoration: none; transition: all 0.18s; white-space: nowrap;
+    }
+    .btn-clear:hover { background: rgba(255,255,255,0.07); color: #94a3b8; border-color: #3b3b52; }
+
+    /* Results info bar */
+    .results-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .results-count { font-size: 0.8rem; color: #475569; }
+    .results-count strong { color: #94a3b8; }
+    .active-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .filter-chip {
+      display: inline-flex; align-items: center; gap: 0.375rem;
+      padding: 0.2rem 0.625rem; border-radius: 9999px;
+      background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25);
+      color: #a5b4fc; font-size: 0.7rem; font-weight: 600;
+    }
+
+    /* ── Table card ── */
+    .table-card { background: #1e2139; border: 1px solid #2d3154; border-radius: 1.25rem; overflow: hidden; }
+    .table-head-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.5rem; border-bottom: 1px solid #2d3154;
+    }
+    .table-head-bar h2 { font-size: 0.9rem; font-weight: 700; color: #f1f5f9; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    thead { border-bottom: 1px solid #2d3154; background: rgba(255,255,255,0.02); }
+    th {
+      text-align: left; padding: 0.875rem 1.25rem;
+      font-size: 0.7rem; font-weight: 700; color: #475569;
+      text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap;
+    }
+    td { padding: 0.9rem 1.25rem; font-size: 0.875rem; border-bottom: 1px solid rgba(45,49,84,0.5); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background 0.15s; }
+    tbody tr:hover td { background: rgba(99,102,241,0.04); }
+
+    .book-title { font-weight: 600; color: #f1f5f9; line-height: 1.3; }
+    .book-author { font-size: 0.75rem; color: #475569; margin-top: 0.15rem; }
+
+    .badge-cat {
+      display: inline-flex; align-items: center; padding: 0.2rem 0.625rem;
+      border-radius: 9999px; font-size: 0.7rem; font-weight: 600;
+      background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25); color: #a5b4fc;
+    }
+    .badge-avail {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 2rem; height: 1.75rem; padding: 0 0.5rem; border-radius: 0.5rem;
+      font-size: 0.8rem; font-weight: 700;
+      background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7;
+    }
+    .badge-oos {
+      display: inline-flex; align-items: center; padding: 0.2rem 0.625rem;
+      border-radius: 9999px; font-size: 0.7rem; font-weight: 600;
+      background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5;
+    }
+    .total-qty { font-weight: 700; color: #e2e8f0; }
+
+    .action-cell { display: flex; gap: 0.5rem; }
+    .btn-edit {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.4rem 0.75rem; border-radius: 0.6rem;
+      background: rgba(99,102,241,0.12); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.25);
+      font-size: 0.75rem; font-weight: 600; text-decoration: none; transition: all 0.18s;
+    }
+    .btn-edit:hover { background: #6366f1; color: white; border-color: #6366f1; }
+    .btn-del {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.4rem 0.75rem; border-radius: 0.6rem;
+      background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25);
+      font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.18s;
+      font-family: 'Inter',sans-serif;
+    }
+    .btn-del:hover { background: #dc2626; color: white; border-color: #dc2626; }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 4rem 2rem; }
+    .empty-state .emoji { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state h3 { font-size: 1.1rem; font-weight: 700; color: #94a3b8; margin-bottom: 0.5rem; }
+    .empty-state p { color: #475569; font-size: 0.875rem; }
+    .empty-state a { color: #6366f1; text-decoration: none; }
+    .empty-state a:hover { text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      aside { display: none; }
+      body { display: block; }
+      main { min-height: 100vh; }
+    }
+    @media (max-width: 640px) {
+      .content { padding: 1.25rem 1rem; }
+      .topbar { padding: 1rem; }
+      .search-row { flex-direction: column; }
+      .search-input-wrap, .select-wrap { min-width: 0; }
+      .search-actions { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Sidebar ── -->
+  <aside>
+    <div class="brand">
+      <div class="brand-icon">📚</div>
+      <div>
+        <p class="brand-name">Library</p>
+        <p class="brand-sub">Management System</p>
+      </div>
+    </div>
+    <nav>
+      <p class="nav-label">Menu</p>
+      <a href="/"        class="nav-link">🏠 Dashboard</a>
+      <a href="/books"   class="nav-link active">📖 Books</a>
+      <a href="/students" class="nav-link">👨‍🎓 Students</a>
+      <a href="/issues"  class="nav-link">🔄 Issue / Return</a>
+    </nav>
+    <div class="sidebar-footer">
+      <form action="/auth/logout" method="post">
+        <button type="submit" class="btn-logout">🚪 Logout</button>
+      </form>
+      <p class="version">LMS v1.0 &bull; Expressify</p>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>📖 Books</h1>
+        <p>Manage library book inventory</p>
+      </div>
+      <a href="/books/add" class="btn btn-primary">+ Add Book</a>
+    </div>
+
+    <div class="content">
+
+      <!-- Alerts -->
+      <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}">Success</span></div>
+      <div th:if="${error}"   class="alert alert-error">❌ <span th:text="${error}">Error</span></div>
+
+      <!-- ── Search Card ── -->
+      <div class="search-card">
+        <p class="search-card-label">🔍 Search &amp; Filter</p>
+        <form method="get" action="/books" id="searchForm">
+          <div class="search-row">
+            <!-- Search input -->
+            <div class="search-input-wrap">
+              <span class="search-icon">🔍</span>
+              <input class="search-input" type="text" name="q"
+                     th:value="${query}" placeholder="Search by title or author…"
+                     id="searchInput" autocomplete="off" />
+            </div>
+
+            <!-- Category select -->
+            <div class="select-wrap">
+              <span class="select-icon">📂</span>
+              <select class="cat-select" name="category" id="catSelect">
+                <option value="">All Categories</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat}" th:text="${cat}"
+                        th:selected="${cat == selectedCategory}">Category</option>
+              </select>
+              <span class="select-arrow">▾</span>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="search-actions">
+              <button type="submit" class="btn-search">🔍 Search</button>
+              <a href="/books" class="btn-clear">✕ Clear</a>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Results info -->
+      <div class="results-bar">
+        <p class="results-count">
+          Showing <strong th:text="${#lists.size(books)}">0</strong> book(s)
+        </p>
+        <div class="active-filters">
+          <span th:if="${query != null and !#strings.isEmpty(query)}" class="filter-chip">
+            🔎 "<span th:text="${query}"></span>"
+          </span>
+          <span th:if="${selectedCategory != null and !#strings.isEmpty(selectedCategory)}" class="filter-chip">
+            📂 <span th:text="${selectedCategory}"></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- ── Table Card ── -->
+      <div class="table-card">
+        <div class="table-head-bar">
+          <h2>📚 Book Inventory</h2>
+        </div>
+
+        <!-- Empty state -->
+        <div th:if="${#lists.isEmpty(books)}" class="empty-state">
+          <div class="emoji">📭</div>
+          <h3>No books found</h3>
+          <p>Try a different search, or <a href="/books/add">add a new book</a></p>
+        </div>
+
+        <!-- Table -->
+        <div th:unless="${#lists.isEmpty(books)}" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Title &amp; Author</th>
+                <th>Category</th>
+                <th>Total</th>
+                <th>Available</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="book, stat : ${books}">
+                <td style="color:#334155;font-weight:600;" th:text="${stat.index + 1}">1</td>
+                <td>
+                  <p class="book-title" th:text="${book.title}">Title</p>
+                  <p class="book-author" th:text="${book.author}">Author</p>
+                </td>
+                <td>
+                  <span class="badge-cat" th:text="${book.category}">Category</span>
+                </td>
+                <td>
+                  <span class="total-qty" th:text="${book.totalQuantity}">0</span>
+                </td>
+                <td>
+                  <span th:if="${book.availableQuantity > 0}"  class="badge-avail" th:text="${book.availableQuantity}">0</span>
+                  <span th:if="${book.availableQuantity == 0}" class="badge-oos">Out of Stock</span>
+                </td>
+                <td>
+                  <div class="action-cell">
+                    <a th:href="|/books/${book.id}/edit|" class="btn-edit">✏️ Edit</a>
+                    <form th:action="|/books/${book.id}/delete|" method="post"
+                          onsubmit="return confirm('Delete this book?')">
+                      <button type="submit" class="btn-del">🗑️ Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+
+  <script>
+    // Live search: submit on Enter key, auto-submit on category change
+    document.getElementById('catSelect').addEventListener('change', () => {
+      document.getElementById('searchForm').submit();
+    });
+    // Clear input button clears the value and submits
+    document.querySelector('.btn-clear').addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('searchInput').value = '';
+      document.getElementById('catSelect').value = '';
+      window.location.href = '/books';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Books - Student Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1117; --surface: #1a1d2e; --card: #1e2139; --border: #2d3154;
+      --text: #e2e8f0; --muted: #64748b; --accent: #f59e0b; --accent2: #6366f1;
+      --success: #10b981; --danger: #ef4444;
+      --shadow: rgba(0,0,0,0.3);
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9; --surface: #ffffff; --card: #ffffff; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b; --accent: #d97706; --accent2: #4f46e5;
+      --success: #059669; --danger: #dc2626;
+      --shadow: rgba(0,0,0,0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; transition: background 0.3s, color 0.3s; }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem; height: 4rem;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 1px 12px var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-icon {
+      width: 2.5rem; height: 2.5rem; border-radius: 0.75rem;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+    }
+    .brand-text p:first-child { font-weight: 700; color: var(--text); font-size: 0.9rem; }
+    .brand-text p:last-child { color: var(--accent); font-size: 0.7rem; font-weight: 500; }
+    .topbar-right { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .user-chip {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.375rem 0.875rem;
+      background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25);
+      border-radius: 9999px;
+    }
+    .user-avatar {
+      width: 1.75rem; height: 1.75rem; border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; color: white;
+    }
+    .user-name { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+    .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 0.75rem; font-weight: 600; font-size: 0.8rem; text-decoration: none; cursor: pointer; border: none; transition: all 0.2s; font-family: 'Inter', sans-serif; white-space: nowrap; }
+    .btn-accent { background: linear-gradient(135deg, var(--accent), #d97706); color: white; box-shadow: 0 2px 8px rgba(245,158,11,0.3); }
+    .btn-accent:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--card); color: var(--text); }
+    .btn-danger { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+    .btn-danger:hover { background: #dc2626; color: white; border-color: #dc2626; }
+    .theme-btn {
+      width: 2.25rem; height: 2.25rem; background: var(--card); border: 1px solid var(--border);
+      border-radius: 0.625rem; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; font-size: 1rem; transition: all 0.2s; font-family: 'Inter', sans-serif;
+    }
+    .theme-btn:hover { transform: scale(1.05); }
+
+    /* ── Nav tabs ── */
+    .nav-tabs {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem; display: flex; gap: 0; overflow-x: auto;
+    }
+    .nav-tab {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.875rem 1.25rem; font-size: 0.875rem; font-weight: 600;
+      color: var(--muted); text-decoration: none;
+      border-bottom: 2px solid transparent; transition: all 0.2s;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ── Main content ── */
+    .main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    /* ── Page header ── */
+    .page-header { margin-bottom: 2rem; }
+    .page-header h1 { font-size: 1.75rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .page-header p { color: var(--muted); font-size: 0.875rem; margin-top: 0.375rem; }
+
+    /* ── Alert ── */
+    .alert { padding: 0.875rem 1.25rem; border-radius: 0.875rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; }
+    .alert-success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+    .alert-error   { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+    [data-theme="light"] .alert-success { color: #065f46; }
+    [data-theme="light"] .alert-error   { color: #991b1b; }
+
+    /* ── Stats grid ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.25rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--shadow); }
+    .stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 2rem; font-weight: 800; margin: 0.5rem 0 0.25rem; }
+    .stat-sub { font-size: 0.75rem; font-weight: 500; }
+    .stat-blue .stat-value { color: #3b82f6; }
+    .stat-blue .stat-sub { color: #3b82f6; }
+    .stat-red .stat-value { color: var(--danger); }
+    .stat-red .stat-sub { color: var(--danger); }
+    .stat-amber .stat-value { color: var(--accent); }
+    .stat-amber .stat-sub { color: var(--accent); }
+    .stat-indigo .stat-value { color: var(--accent2); }
+    .stat-indigo .stat-sub { color: var(--accent2); }
+
+    /* ── Card ── */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; overflow: hidden; }
+    .card-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--text); }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    thead { border-bottom: 1px solid var(--border); }
+    th { text-align: left; padding: 0.875rem 1rem; font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+    td { padding: 1rem; font-size: 0.875rem; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    [data-theme="light"] tr:hover td { background: rgba(0,0,0,0.02); }
+    .overdue-row td { background: rgba(239,68,68,0.04); }
+
+    /* ── Badges ── */
+    .badge { display: inline-flex; align-items: center; padding: 0.2rem 0.625rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; }
+    .badge-issued   { background: rgba(59,130,246,0.15); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+    .badge-returned { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-overdue  { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+    [data-theme="light"] .badge-issued   { color: #1d4ed8; }
+    [data-theme="light"] .badge-returned { color: #065f46; }
+    [data-theme="light"] .badge-overdue  { color: #991b1b; }
+
+    /* ── Empty state ── */
+    .empty-state { text-align: center; padding: 4rem 2rem; }
+    .empty-state .emoji { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state h3 { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; }
+    .empty-state p { color: var(--muted); font-size: 0.875rem; margin-bottom: 1.5rem; }
+
+    /* ── Overdue warning ── */
+    .overdue-banner {
+      margin-top: 1.5rem;
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);
+      border-radius: 1rem; padding: 1rem 1.25rem;
+      display: flex; align-items: center; gap: 0.875rem;
+    }
+    .overdue-banner .icon { font-size: 1.75rem; flex-shrink: 0; }
+    .overdue-banner strong { display: block; color: #fca5a5; font-weight: 700; font-size: 0.9rem; }
+    .overdue-banner span { color: var(--muted); font-size: 0.8rem; }
+    [data-theme="light"] .overdue-banner strong { color: #991b1b; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .main { padding: 1.25rem 1rem; }
+      .topbar { padding: 0 1rem; }
+      .topbar-right { gap: 0.5rem; }
+      .user-name { display: none; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .page-header h1 { font-size: 1.4rem; }
+    }
+    @media (max-width: 400px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ── Topbar ── -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">📚</div>
+      <div class="brand-text">
+        <p>Student Portal</p>
+        <p>Library Management System</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" th:text="${#strings.toUpperCase(#strings.substring(displayName,0,1))}">A</div>
+        <span class="user-name" th:text="${displayName}">Student</span>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+      <form action="/auth/logout" method="post" style="display:inline;">
+        <button type="submit" class="btn btn-danger">🚪 Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <!-- ── Nav Tabs ── -->
+  <nav class="nav-tabs">
+    <a href="/my-issues" class="nav-tab active">📖 My Books</a>
+    <a href="/my-issues/browse" class="nav-tab">🔍 Browse Books</a>
+  </nav>
+
+  <!-- ── Main ── -->
+  <main class="main">
+    <div class="page-header">
+      <h1>📖 My Borrowed Books</h1>
+      <p th:text="'Welcome back, ' + ${displayName} + '! Here are all your library borrowings.'">Welcome!</p>
+    </div>
+
+    <!-- Alerts -->
+    <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}">Success</span></div>
+    <div th:if="${error}"   class="alert alert-error">❌ <span th:text="${error}">Error</span></div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card stat-indigo">
+        <p class="stat-label">Total Borrowed</p>
+        <p class="stat-value" th:text="${#lists.size(issues)}">0</p>
+        <p class="stat-sub">All time</p>
+      </div>
+      <div class="stat-card stat-blue">
+        <p class="stat-label">Currently Issued</p>
+        <p class="stat-value" th:text="${activeCount}">0</p>
+        <p class="stat-sub">Not returned yet</p>
+      </div>
+      <div class="stat-card stat-red">
+        <p class="stat-label">Overdue</p>
+        <p class="stat-value" th:text="${overdueCount}">0</p>
+        <p class="stat-sub">Past due date</p>
+      </div>
+      <div class="stat-card stat-amber">
+        <p class="stat-label">Total Fine</p>
+        <p class="stat-value" th:text="'₹' + ${#numbers.formatDecimal(totalFine,1,2)}">₹0.00</p>
+        <p class="stat-sub">Accumulated</p>
+      </div>
+    </div>
+
+    <!-- Issues Table -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📚 Borrow History</span>
+        <a href="/my-issues/browse" class="btn btn-accent">+ Borrow a Book</a>
+      </div>
+
+      <div th:if="${#lists.isEmpty(issues)}" class="empty-state">
+        <div class="emoji">📭</div>
+        <h3>No books borrowed yet</h3>
+        <p>Browse our collection and start your reading journey!</p>
+        <a href="/my-issues/browse" class="btn btn-accent">🔍 Browse Books</a>
+      </div>
+
+      <div th:unless="${#lists.isEmpty(issues)}" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Book</th>
+              <th>Issue Date</th>
+              <th>Due Date</th>
+              <th>Return Date</th>
+              <th>Fine (₹)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="issue, stat : ${issues}" th:class="${issue.overdue ? 'overdue-row' : ''}">
+              <td style="color:var(--muted);" th:text="${stat.index + 1}">1</td>
+              <td>
+                <p style="font-weight:600;color:var(--text);" th:text="${issue.bookTitle}">Title</p>
+                <p style="font-size:0.75rem;color:var(--muted);" th:text="${issue.bookAuthor}">Author</p>
+              </td>
+              <td style="color:var(--muted);" th:text="${issue.issueDate}">Date</td>
+              <td th:style="${issue.overdue ? 'color:#fca5a5;font-weight:700;' : 'color:var(--muted);'}"
+                  th:text="${issue.dueDate}">Date</td>
+              <td style="color:var(--muted);" th:text="${issue.returnDate != null ? issue.returnDate : '—'}">Date</td>
+              <td>
+                <span th:if="${issue.fine > 0}"  style="color:#fca5a5;font-weight:700;" th:text="'₹' + ${#numbers.formatDecimal(issue.fine,1,2)}">₹0</span>
+                <span th:if="${issue.fine == 0}" style="color:var(--muted);">—</span>
+              </td>
+              <td>
+                <span th:if="${issue.overdue}"                              class="badge badge-overdue">OVERDUE</span>
+                <span th:if="${!issue.overdue and issue.status == 'ISSUED'}" class="badge badge-issued">ISSUED</span>
+                <span th:if="${issue.status == 'RETURNED'}"                 class="badge badge-returned">RETURNED</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Overdue Warning -->
+    <div th:if="${overdueCount > 0}" class="overdue-banner">
+      <div class="icon">⚠️</div>
+      <div>
+        <strong>You have overdue books!</strong>
+        <span>Please return them immediately. A fine of ₹5 per day is being charged.</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const saved = localStorage.getItem('lms-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+    document.getElementById('themeBtn').textContent = saved === 'dark' ? '☀️' : '🌙';
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('lms-theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+    }
+  </script>
+</body>
+</html>
